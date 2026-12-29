@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+  <meta name="theme-color" content="#0B3D91" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <title>SachivaVoice — Mee Gonthu, Mee Ooru, Maa Badhyata</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Noto+Sans+Telugu:wght@400;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-logo">SV</div>
+      <div>
+        <h1>SachivaVoice</h1>
+        <p class="subtitle">Mee Gonthu, Mee Ooru, Maa Badhyata • AP Sachivalayam Voice Helper</p>
+      </div>
+    </div>
+    <div class="badges">
+      <span class="badge privacy-badge" id="privacyHeaderBadge">🛡️ Privacy Shield Active</span>
+      <span class="badge key-badge" id="keyStatusBadge">Checking API…</span>
+    </div>
+  </header>
+
+  <nav class="tabs" role="tablist">
+    <button class="tab active" data-tab="phone">📞 Keypad Phone</button>
+    <button class="tab" data-tab="staff">🏛️ Staff Dashboard</button>
+    <button class="tab" data-tab="oversight">⚖️ Oversight / APSHRC</button>
+    <button class="tab" data-tab="scoreboard">📊 SLA Scoreboard</button>
+  </nav>
+
+  <main class="container">
+    <!-- TAB 1: KEYPAD PHONE SIMULATOR -->
+    <section id="tab-phone" class="panel active">
+      <div class="phone-layout">
+        <div class="phone-column">
+          <div class="controls-bar">
+            <label class="lang-toggle">
+              <input type="radio" name="lang" value="te-IN" checked />
+              <span>తెలుగు (Telugu)</span>
+            </label>
+            <label class="lang-toggle">
+              <input type="radio" name="lang" value="en-IN" />
+              <span>English</span>
+            </label>
+          </div>
+
+          <div class="nokia-shell">
+            <div class="nokia-speaker"></div>
+            <div class="nokia-screen">
+              <div class="screen-top">
+                <span id="callStatus">Ready • No App Needed</span>
+                <span>📶 2G</span>
+              </div>
+              <div class="screen-body" id="screenBody">
+                <p class="screen-hint">Press <strong>Call / Speak</strong> and ask naturally in Telugu, English, or Tenglish.</p>
+                <p class="screen-warn">🛡️ Never share Aadhaar, OTP, or bank numbers.</p>
+              </div>
+              <div class="sms-box hidden" id="smsBox">
+                <div class="sms-title">📩 SMS Receipt</div>
+                <div id="smsText"></div>
+              </div>
+            </div>
+
+            <div class="nokia-actions">
+              <button id="btnRecord" class="btn-call" disabled>📞 Hold / Tap to Speak</button>
+              <button id="btnPlayAgain" class="btn-secondary hidden">🔊 Play Again</button>
+            </div>
+
+            <div class="keypad-grid" aria-hidden="true">
+              <span>1</span><span>2 ABC</span><span>3 DEF</span>
+              <span>4 GHI</span><span>5 JKL</span><span>6 MNO</span>
+              <span>7 PQRS</span><span>8 TUV</span><span>9 WXYZ</span>
+              <span>*</span><span>0 +</span><span>#</span>
+            </div>
+          </div>
+          <p class="helper-note" id="micNotice"></p>
+        </div>
+
+        <div class="side-column">
+          <div class="card">
+            <h3>⚡ Quick Demo Scenarios (1-Click Fallback)</h3>
+            <p class="muted">Use these if the hall is noisy or Wi-Fi/mic drops on stage:</p>
+            <div class="demo-btns">
+              <button class="demo-btn" data-text="VRO garu ivala unnara? Income certificate kavali.">1. Check VRO & Income Cert</button>
+              <button class="demo-btn" data-text="My application GSWS2026-000123 was rejected. Enduku reject ayyindi?">2. Why Was I Rejected?</button>
+              <button class="demo-btn" data-text="Ma veedhi lo drinking water ravatledu near ZP school.">3. Report Water Problem</button>
+              <button class="demo-btn" data-text="Naa income certificate rendu sarlu reject chesaru. It is unfair and ignored.">4. APSHRC Escalation (Step 1)</button>
+              <button class="demo-btn consent-btn" data-text="Avunu, sare.">5. Give Spoken Consent ("Avunu")</button>
+              <button class="demo-btn pii-btn" data-text="My Aadhaar is 1234 5678 9012 please check.">6. Test Privacy Shield (Block Aadhaar)</button>
+              <button class="demo-btn" data-text="What is the weather in Pendurthi today?">7. Check Live Weather</button>
+              <button class="demo-btn" data-text="Track my latest complaint status.">8. Track Complaint Progress</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <h3>🎙️ Speak to Ask or Draft a Complaint Letter</h3>
+            <p class="muted">Tap <strong>Speak</strong> (no typing needed), then hit <strong>Send</strong> to chat or <strong>Draft Letter</strong> to auto-categorise &amp; prepare a formal petition.</p>
+            <form id="textForm" class="text-form">
+              <button type="button" id="btnDictate" class="btn-dictate">🎙️ Speak</button>
+              <input id="textInput" type="text" placeholder="Speak or type Telugu/English/Tenglish…" />
+              <button type="submit" class="btn-primary">Send</button>
+              <button type="button" id="btnDraftLetter" class="btn-saffron-lg">📝 Draft Letter</button>
+            </form>
+            <p class="dictate-note" id="dictateStatus"></p>
+            <div id="letterPreview" class="letter-box hidden">
+              <div class="letter-head">
+                <span class="status-pill pill-blue" id="letterCatBadge">Category</span>
+                <span>→</span>
+                <span class="status-pill pill-green" id="letterDeskBadge">Forwarded Desk</span>
+                <small class="muted" id="letterSla"></small>
+              </div>
+              <pre id="letterTe" class="letter-pre"></pre>
+              <pre id="letterEn" class="letter-pre muted-pre"></pre>
+              <div style="display:flex;gap:8px;margin-top:8px;">
+                <button type="button" id="btnFileLetter" class="btn-sm btn-green">✅ Confirm &amp; File Ticket</button>
+                <button type="button" id="btnDiscardLetter" class="btn-sm btn-outline">Discard</button>
+              </div>
+            </div>
+            <label class="anon-check">
+              <input type="checkbox" id="anonToggle" checked />
+              <span>Keep caller name hidden from local Sachivalayam staff (Privacy Shield)</span>
+            </label>
+          </div>
+
+          <div class="card">
+            <h3>📜 Latest Call Transcript</h3>
+            <div id="transcriptArea" class="transcript">
+              <p class="muted">Your spoken request and SachivaVoice's Telugu reply will appear here.</p>
+            </div>
+          </div>
+
+          <audio id="replyAudio" preload="none"></audio>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: STAFF DASHBOARD -->
+    <section id="tab-staff" class="panel">
+      <div id="staffLoginCard" class="card login-card">
+        <h3>🔐 Sachivalayam Staff Login <small class="muted">(Demo credentials — links to official SSO/biometric in rollout)</small></h3>
+        <form id="staffLoginForm" class="login-form">
+          <select id="staffRoleSelect">
+            <option value="All">All Staff Roles</option>
+            <option value="VRO">VRO — R. Srinivas</option>
+            <option value="Welfare Assistant">Welfare Assistant — P. Lakshmi</option>
+            <option value="Panchayat Secretary">Panchayat Secretary — K. Suresh</option>
+            <option value="Digital Assistant">Digital Assistant — M. Padma</option>
+          </select>
+          <input id="staffUser" type="text" placeholder="Username (demo: staff)" value="staff" />
+          <input id="staffPass" type="password" placeholder="Password (demo: sv2026)" />
+          <button type="submit" class="btn-primary">Sign In</button>
+        </form>
+        <p class="muted" id="staffLoginErr" style="color:#DC2626;margin-top:6px;"></p>
+        <p class="muted">Demo login: <strong>staff</strong> / <strong>sv2026</strong> — caller phone numbers stay masked.</p>
+      </div>
+      <div id="staffContent" class="hidden">
+        <div class="auth-bar">
+          <span id="staffUserBadge" class="status-pill pill-blue">Signed in</span>
+          <button type="button" class="btn-sm btn-outline" onclick="logoutRole('staff')">Log Out</button>
+        </div>
+      <div class="kpi-row" id="kpiRow">
+        <div class="kpi-card blue"><span class="kpi-label">Trips Saved</span><strong id="kpiTrips">0</strong></div>
+        <div class="kpi-card saffron"><span class="kpi-label">Est. Wages Saved</span><strong id="kpiWages">₹0</strong></div>
+        <div class="kpi-card red"><span class="kpi-label">Overdue Files</span><strong id="kpiOverdue">0</strong></div>
+        <div class="kpi-card green"><span class="kpi-label">Open Complaints</span><strong id="kpiComplaints">0</strong></div>
+      </div>
+
+      <div class="privacy-strip">
+        <strong>🛡️ Privacy Shield Active:</strong>
+        <span>Raw audio auto-deleted from memory: <b id="statDeleted">0</b></span> •
+        <span>Masked phone views: <b id="statMasked">0</b></span> •
+        <span>Anonymous escalations: <b id="statAnon">0</b></span> •
+        <span>Aadhaar/OTP blocked: <b id="statPii">0</b></span>
+      </div>
+
+      <div class="card">
+        <h3>👥 Sachivalayam Staff Availability <small class="muted">(Demo toggle — links to biometric attendance in live rollout)</small></h3>
+        <div id="employeesList" class="emp-grid"></div>
+      </div>
+
+      <div class="card">
+        <h3>📄 Applications & Rejections <small class="muted">(Phone numbers masked; click "Mark Ready" to fire Telugu pickup alert)</small></h3>
+        <div id="appsList" class="table-wrap"></div>
+      </div>
+
+      <div class="card">
+        <h3>🚧 Village Complaints — Assigned Directly to Sachivalayam Staff</h3>
+        <div id="staffFilterBar" class="filter-bar">
+          <button type="button" class="filter-pill active" onclick="setStaffFilter('All', this)">All</button>
+          <button type="button" class="filter-pill" onclick="setStaffFilter('Panchayat Secretary', this)">Panchayat Secretary</button>
+          <button type="button" class="filter-pill" onclick="setStaffFilter('VRO', this)">VRO</button>
+          <button type="button" class="filter-pill" onclick="setStaffFilter('Welfare Assistant', this)">Welfare Assistant</button>
+          <button type="button" class="filter-pill" onclick="setStaffFilter('Digital Assistant', this)">Digital Assistant</button>
+        </div>
+        <p class="muted reminder">Reminder: Do not capture citizen faces or private property in uploaded proof photos.</p>
+        <div id="complaintsList" class="table-wrap"></div>
+      </div>
+
+      <div class="card">
+        <h3>⚠️ Escalations (Local Masked View)</h3>
+        <div id="staffEscalationsList" class="table-wrap"></div>
+      </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: OVERSIGHT / APSHRC VIEW -->
+    <section id="tab-oversight" class="panel">
+      <div id="oversightLoginCard" class="card login-card">
+        <h3>⚖️ Senior Oversight / APSHRC Authorized Login</h3>
+        <form id="oversightLoginForm" class="login-form">
+          <input id="overUser" type="text" placeholder="Username (demo: oversight)" value="oversight" />
+          <input id="overPass" type="password" placeholder="Password (demo: apshrc2026)" />
+          <button type="submit" class="btn-primary">Unlock Oversight Desk</button>
+        </form>
+        <p class="muted" id="overLoginErr" style="color:#DC2626;margin-top:6px;"></p>
+        <p class="muted">Demo login: <strong>oversight</strong> / <strong>apshrc2026</strong> — required to view unmasked escalation identities.</p>
+      </div>
+      <div id="oversightContent" class="hidden">
+        <div class="auth-bar">
+          <span class="status-pill pill-red">Authorized Senior Oversight Officer</span>
+          <button type="button" class="btn-sm btn-outline" onclick="logoutRole('oversight')">Log Out</button>
+        </div>
+      <div class="card">
+        <h2>⚖️ Senior Oversight / APSHRC Read-Only Desk</h2>
+        <p class="muted">Authorized human review only. Nothing is ever auto-filed. Tickets appear here only after plain-Telugu spoken consent ("Avunu / Sare").</p>
+        <div id="oversightList" class="table-wrap"></div>
+      </div>
+      <div class="card">
+        <h3>📊 Officer SLA Performance (Authorized Oversight Only)</h3>
+        <p class="muted">Individual officer metrics are restricted to authorized senior officers — public scoreboard shows wing-level totals only.</p>
+        <div id="oversightScoreboard" class="table-wrap"></div>
+      </div>
+      <div class="card">
+        <h3>📩 Recent Voice & SMS Reminders</h3>
+        <div id="notifList" class="notif-list"></div>
+      </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: PUBLIC SLA SCOREBOARD -->
+    <section id="tab-scoreboard" class="panel">
+      <div class="card">
+        <h2>📊 Public Sachivalayam SLA Performance Scoreboard</h2>
+        <p class="muted">Open to every citizen (no login needed). Tracks objective resolution speed &amp; photo-proof verification by <strong>Sachivalayam wing</strong> — no individual officer shaming or private phone numbers shown.</p>
+        <div id="publicScoreboard" class="table-wrap"></div>
+      </div>
+    </section>
+  </main>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
