@@ -34,6 +34,19 @@
 
   <main class="container">
     <!-- TAB 1: KEYPAD PHONE SIMULATOR -->
+    <div class="card" id="citizenAuthBar" style="margin-bottom:12px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;">
+        <div id="citizenAuthControls" style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
+          <strong>📱 Citizen Sign-In (Smartphone):</strong>
+          <input id="citPhone" type="tel" maxlength="10" placeholder="10-digit mobile" style="padding:8px 10px;border:1px solid #cbd5e1;border-radius:8px;width:150px;" />
+          <button type="button" class="btn-primary" style="padding:8px 12px;" onclick="const p=document.getElementById('citPhone').value.trim();if(p.length<10){alert('Enter 10-digit number');return;}window._demoOtp=String(Math.floor(1000+Math.random()*9000));document.getElementById('citOtpRow').style.display='inline-flex';document.getElementById('citOtpHint').textContent='Demo SMS OTP: '+window._demoOtp;">Send OTP</button>
+          <span id="citOtpRow" style="display:none;gap:6px;align-items:center;">
+            <input id="citOtp" type="text" maxlength="4" placeholder="OTP" style="padding:8px;border:1px solid #cbd5e1;border-radius:8px;width:72px;" />
+            <button type="button" class="btn-primary" style="padding:8px 12px;background:#059669;" onclick="if(document.getElementById('citOtp').value.trim()===window._demoOtp){const p=document.getElementById('citPhone').value.trim();document.getElementById('citizenAuthControls').innerHTML='✅ Verified Citizen: <strong>******'+p.slice(-4)+'</strong> <small class=muted>(Links to SMS DLT / DigiLocker e-KYC in rollout)</small>';}else{alert('Wrong OTP');}">Verify</button>
+            <small id="citOtpHint" style="color:#0B3D91;font-weight:600;"></small>
+          </span>
+        </div>
+        <button type="button" style="padding:6px 10px;border:1px solid #cbd5e1;border-radius:8px;background:#fff;cursor:pointer;" onclick="document.getElementById('citizenAuthBar').style.display='none';">Continue as Guest (2G Call)</button>
+      </div>
     <section id="tab-phone" class="panel active">
       <div class="phone-layout">
         <div class="phone-column">
